@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday enna marrie 🎂</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:linear-gradient(135deg,#ff9a9e,#fecfef);color:#fff;text-align:center;overflow-x:hidden;position:relative;}
+
+/* Login Page */
+#loginPage{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;justify-content:center;align-items:center;background:rgba(0,0,0,0.5);}
+.loginBox{background:rgba(255,255,255,0.1);padding:40px;border-radius:15px;backdrop-filter:blur(10px);}
+.loginBox h2{margin-bottom:20px;}
+.loginBox input{width:100%;padding:12px;margin:10px 0;border-radius:8px;border:none;}
+.loginBox button{padding:12px 25px;border:none;border-radius:50px;background:#fff;color:#ff5f7e;font-weight:bold;cursor:pointer;transition:0.3s;}
+.loginBox button:hover{transform:scale(1.05);}
+
+/* Birthday container */
+#birthdayPage{display:none; padding:40px 20px; z-index:2; position:relative;}
+
+/* Floating hearts/balloons */
+.heart,.balloon{position:fixed;bottom:-100px;font-size:2rem;animation:floatUp 12s linear infinite;opacity:0.8;}
+
+/* Cake container */
+#cakeContainer{width:300px;margin:20px auto;position:relative;}
+#cakeSvg{width:100%;height:auto;}
+.candle{fill:#FFD700;}
+.flame{fill:orange;}
+
+/* Countdown */
+#countdown{font-size:1.5rem;margin:20px 0;}
+
+/* Cards */
+.card{background: rgba(255,255,255,0.15); border-radius:25px; padding:30px; margin:30px auto; max-width:700px; backdrop-filter: blur(10px);}
+
+/* Animations */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+@keyframes floatUp{to{transform:translateY(-120vh);}}
+@keyframes slicePop{0%{transform:translateY(0) rotate(0);}100%{transform:translateY(-100px) rotate(20deg);opacity:0;}}
+</style>
+</head>
+<body>
+
+<!-- Login Page -->
+<div id="loginPage">
+  <div class="loginBox">
+    <h2>Login to Celebrate 🎉</h2>
+    <input type="text" id="username" placeholder="Enter your name">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+  </div>
+</div>
+
+<!-- Birthday Page -->
+<div id="birthdayPage">
+<h1>🎉 Happy Birthday ENNA 🎂</h1>
+
+<div class="card">
+<p>Today is your special day 💖<br>May your life be filled with happiness, laughter, and unforgettable memories.</p>
+</div>
+
+<div class="card">
+<h2>⏳ Countdown to Midnight</h2>
+<div id="countdown">Loading...</div>
+</div>
+
+<button class="btn" onclick="startSurprise()">🎁 Tap for Surprise</button>
+
+<div id="surprise" class="card" style="display:none;">
+<h2>🎊 Surprise! 🎊</h2>
+<p>You are amazing 💫<br>Never forget how special you are ❤️</p>
+</div>
+
+<div id="cake" class="card" style="display:none;">
+<h2>🎂 Cake Time!</h2>
+<p>Click below to cut your cake ✨</p>
+<button class="btn" onclick="cutCake()">🍰 Cut the Cake</button>
+<div id="cakeContainer">
+<svg id="cakeSvg" viewBox="0 0 300 300">
+  <!-- Cake layers -->
+  <rect x="50" y="150" width="200" height="40" fill="#ff5f7e" rx="10" ry="10"/>
+  <rect x="60" y="120" width="180" height="40" fill="#ff7fae" rx="10" ry="10"/>
+  <rect x="70" y="90" width="160" height="40" fill="#ff9fcf" rx="10" ry="10"/>
+  <!-- Candles -->
+  <rect class="candle" x="80" y="60" width="10" height="30"/>
+  <rect class="candle" x="120" y="60" width="10" height="30"/>
+  <rect class="candle" x="160" y="60" width="10" height="30"/>
+  <rect class="candle" x="200" y="60" width="10" height="30"/>
+  <!-- Flames -->
+  <circle class="flame" cx="85" cy="60" r="5"/>
+  <circle class="flame" cx="125" cy="60" r="5"/>
+  <circle class="flame" cx="165" cy="60" r="5"/>
+  <circle class="flame" cx="205" cy="60" r="5"/>
+  <!-- Cake slices overlay (invisible for animation) -->
+  <rect id="slice1" x="50" y="150" width="40" height="40" fill="transparent"/>
+  <rect id="slice2" x="90" y="150" width="40" height="40" fill="transparent"/>
+  <rect id="slice3" x="130" y="150" width="40" height="40" fill="transparent"/>
+  <rect id="slice4" x="170" y="150" width="40" height="40" fill="transparent"/>
+  <rect id="slice5" x="210" y="150" width="40" height="40" fill="transparent"/>
+</svg>
+</div>
+</div>
+
+<div class="card">
+<h2>📸 Memories</h2>
+<p>Add your photos later ✨</p>
+<div class="gallery">
+<img src="https://via.placeholder.com/160">
+<img src="https://via.placeholder.com/160">
+<img src="https://via.placeholder.com/160">
+</div>
+</div>
+</div>
+
+<!-- Floating hearts & balloons -->
+<div class="heart" style="left:15%;">💖</div>
+<div class="heart" style="left:45%;">💖</div>
+<div class="heart" style="left:75%;">💖</div>
+<div class="balloon" style="left:25%;">🎈</div>
+<div class="balloon" style="left:60%;">🎈</div>
+
+<!-- Fireworks canvas -->
+<canvas id="fireworks"></canvas>
+<script>
+// Login
+function login(){
+  const user=document.getElementById('username').value;
+  const pass=document.getElementById('password').value;
+  if(user && pass){
+    document.getElementById('loginPage').style.display='none';
+    document.getElementById('birthdayPage').style.display='block';
+    document.getElementById('cake').style.display='block';
+  }else alert("Enter username and password");
+}
+
+// Countdown
+let countdownElement=document.getElementById('countdown');
+let target=new Date(); target.setHours(24,0,0,0);
+function updateCountdown(){
+  let now=new Date(); let diff=target-now;
+  if(diff<0) diff=0;
+  let hrs=Math.floor(diff/1000/60/60);
+  let mins=Math.floor((diff/1000/60)%60);
+  let secs=Math.floor((diff/1000)%60);
+  countdownElement.innerText=`${hrs}h ${mins}m ${secs}s`;
+}
+setInterval(updateCountdown,1000);
+updateCountdown();
+
+// Surprise & confetti
+function startSurprise(){
+  document.getElementById('surprise').style.display='block';
+  launchConfetti();
+  document.querySelector('audio').play();
+}
+
+function launchConfetti(){
+  for(let i=0;i<50;i++){
+    const c=document.createElement('div'); c.innerText="🎉";
+    c.style.position='fixed'; c.style.left=Math.random()*100+'vw';
+    c.style.top='-10px'; c.style.fontSize='20px';
+    c.style.animation='fall 3s linear forwards';
+    document.body.appendChild(c); setTimeout(()=>c.remove(),3000);
+  }
+}
+
+// Cake Cutting
+function cutCake(){
+  const slices=['slice1','slice2','slice3','slice4','slice5'];
+  let index=0;
+  function cutNext(){
+    if(index>=slices.length) return;
+    let slice=document.getElementById(slices[index]);
+    slice.setAttribute('fill','#fff');
+    slice.style.transition='all 0.7s ease';
+    slice.style.transform='translateY(-100px) rotate(20deg)';
+    index++;
+    launchConfetti();
+    setTimeout(cutNext,700);
+  }
+  cutNext();
+}
+
+// Fireworks
+const canvas=document.getElementById('fireworks'); const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth; canvas.height=window.innerHeight; let fireworks=[];
+function random(min,max){return Math.random()*(max-min)+min;}
+class Firework{constructor(){this.x=random(0,canvas.width);this.y=canvas.height;this.targetY=random(canvas.height/4,canvas.height/2);this.particles=[];this.exploded=false;}
+update(){if(!this.exploded){this.y-=5;if(this.y<=this.targetY)this.explode();}this.particles.forEach(p=>p.update());this.particles=this.particles.filter(p=>!p.done);}
+explode(){this.exploded=true;for(let i=0;i<50;i++) this.particles.push(new Particle(this.x,this.y));}
+draw(){if(!this.exploded){ctx.fillStyle='white';ctx.beginPath();ctx.arc(this.x,this.y,2,0,Math.PI*2);ctx.fill();}
+this.particles.forEach(p=>p.draw());}}
+class Particle{constructor(x,y){this.x=x;this.y=y;this.vx=random(-3,3);this.vy=random(-3,3);this.alpha=1;this.done=false;this.color=`hsl(${Math.floor(random(0,360))},100%,50%)`;}
+update(){this.x+=this.vx;this.y+=this.vy;this.alpha-=0.02;if(this.alpha<=0)this.done=true;}
+draw(){ctx.fillStyle=this.color;ctx.globalAlpha=this.alpha;ctx.beginPath();ctx.arc(this.x,this.y,3,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}}
+function animate(){ctx.fillStyle='rgba(0,0,0,0)';ctx.fillRect(0,0,canvas.width,canvas.height);if(Math.random()<0.02) fireworks.push(new Firework());fireworks.forEach(f=>{f.update();f.draw();});requestAnimationFrame(animate);}
+animate();
+</script>
+</body>
+</html>
